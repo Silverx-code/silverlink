@@ -14,6 +14,7 @@ import AdminAddCompanyForm from '../../src/components/AdminAddCompanyForm';
 import AdminCompaniesPanel from '../../src/components/AdminCompaniesPanel';
 import AdminUsersPanel from '../../src/components/AdminUsersPanel';
 import AdminScraperPanel from '../../src/components/AdminScraperPanel';
+import AdminMarketingPanel from '../../src/components/AdminMarketingPanel';
 
 function AdminDashboardContent() {
   const [stats, setStats] = useState(null);
@@ -117,6 +118,8 @@ function AdminDashboardContent() {
           </div>
         </div>
       )}
+
+      <AdminMarketingPanel />
 
       <h2 className="font-heading text-lg font-semibold mb-3">Pending company verification</h2>
       {pending.length === 0 ? (

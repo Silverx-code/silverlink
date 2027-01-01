@@ -7,6 +7,7 @@ export default async function sitemap() {
     { url: `${siteUrl}/`, priority: 1.0 },
     { url: `${siteUrl}/companies`, priority: 0.9 },
     { url: `${siteUrl}/how-it-works`, priority: 0.7 },
+    { url: `${siteUrl}/resources/mcu-siwes-guide-2027`, priority: 0.8 },
   ];
 
   // If the API is briefly unreachable during a build, ship the sitemap with just the

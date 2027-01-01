@@ -46,6 +46,7 @@ export default function HowItWorksPage() {
       </section>
 
       <section className="mt-8 grid gap-4 sm:grid-cols-2">
+        <div className="card"><h2 className="font-heading font-semibold text-ink dark:text-slate-100">McPherson University SIWES guide</h2><p className="mt-2 text-sm leading-relaxed text-silver-dark dark:text-slate-400">Review 2027 application links, employer leads, preparation steps and safety checks for MCU students.</p><Link href="/resources/mcu-siwes-guide-2027" className="mt-3 inline-block text-sm font-medium text-primary hover:underline">Open the placement guide →</Link></div>
         <div className="card"><h2 className="font-heading font-semibold text-ink dark:text-slate-100">For companies</h2><p className="mt-2 text-sm leading-relaxed text-silver-dark dark:text-slate-400">Create or claim your company profile, add accepted departments and your application method, then review applications from your dashboard.</p></div>
         <div className="card"><h2 className="font-heading font-semibold text-ink dark:text-slate-100">Need help?</h2><p className="mt-2 text-sm leading-relaxed text-silver-dark dark:text-slate-400">If a listing is unclear or you need support, contact the Silver Link team.</p><Link href="/contact" className="mt-3 inline-block text-sm font-medium text-primary hover:underline">Contact us →</Link></div>
       </section>

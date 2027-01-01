@@ -18,3 +18,10 @@ export const getCompanyVerificationLink = (id) => api.get(`/admin/companies/${id
 export const getScraperStatus = () => api.get('/admin/scraper/status').then((r) => r.data);
 export const runScraper = () => api.post('/admin/scraper/run').then((r) => r.data);
 export const getScraperLogs = () => api.get('/admin/scraper/logs').then((r) => r.data);
+export const getMarketingOverview = () => api.get('/admin/marketing/overview').then((r) => r.data);
+export const getMarketingContacts = () => api.get('/admin/marketing/contacts').then((r) => r.data);
+export const createMarketingContact = (payload) => api.post('/admin/marketing/contacts', payload).then((r) => r.data);
+export const updateMarketingContact = (id, payload) => api.patch(`/admin/marketing/contacts/${id}`, payload).then((r) => r.data);
+export const logMarketingActivity = (id, payload) => api.post(`/admin/marketing/contacts/${id}/activities`, payload).then((r) => r.data);
+export const confirmMarketingCompany = (id, note) => api.patch(`/admin/marketing/companies/${id}/confirm`, { note }).then((r) => r.data);
+export const runMarketingReport = (reportKind = 'manual') => api.post('/admin/marketing/reports/run', { reportKind }).then((r) => r.data);
