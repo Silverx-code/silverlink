@@ -4,6 +4,7 @@ import { ThemeProvider } from '../src/context/ThemeContext';
 import Navbar from '../src/components/Navbar';
 import Footer from '../src/components/Footer';
 import AnimatedBackground from '../src/components/AnimatedBackground';
+import WebsiteVisitTracker from '../src/components/WebsiteVisitTracker';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
 
@@ -31,6 +32,7 @@ export default function RootLayout({ children }) {
       <body className="min-h-screen flex flex-col bg-page font-sans text-ink transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100">
         <ThemeProvider>
           <AuthProvider>
+            <WebsiteVisitTracker />
             <AnimatedBackground />
             <Navbar />
             <main className="relative flex-1">{children}</main>

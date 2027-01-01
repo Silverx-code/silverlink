@@ -1,11 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import {
   confirmMarketingCompany,
   createMarketingContact,
   getMarketingContacts,
   getMarketingOverview,
+  getWebsiteTraffic,
   logMarketingActivity,
   runMarketingReport,
   updateMarketingContact,
@@ -38,6 +40,10 @@ export default function AdminMarketingPanel() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [trafficRange, setTrafficRange] = useState('7d');
+  const [traffic, setTraffic] = useState(null);
+  const [trafficLoading, setTrafficLoading] = useState(true);
+  const [trafficError, setTrafficError] = useState('');
 
   const load = useCallback(async () => {
     setError('');
@@ -51,6 +57,17 @@ export default function AdminMarketingPanel() {
   }, []);
 
   useEffect(() => { load(); }, [load]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setTrafficLoading(true);
+    setTrafficError('');
+    getWebsiteTraffic(trafficRange)
+      .then((response) => { if (!cancelled) setTraffic(response.data); })
+      .catch((err) => { if (!cancelled) setTrafficError(err.response?.data?.message || 'Could not load website traffic. Apply migration 010 and try again.'); })
+      .finally(() => { if (!cancelled) setTrafficLoading(false); });
+    return () => { cancelled = true; };
+  }, [trafficRange]);
 
   const flash = (text) => {
     setMessage(text);
@@ -188,6 +205,56 @@ export default function AdminMarketingPanel() {
           <div className="sm:col-span-2 lg:col-span-3"><button disabled={busy} className="btn-primary text-sm">Save contact</button></div>
         </form>
       )}
+
+      <div className="card space-y-4" aria-labelledby="website-traffic-heading">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 id="website-traffic-heading" className="font-heading font-semibold text-ink dark:text-slate-100">Website visits</h3>
+            <p className="mt-1 text-xs text-silver-dark dark:text-slate-400">Visits are browser sessions with a 30-minute idle timeout. A visitor using multiple devices may count more than once.</p>
+          </div>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Website traffic period">
+            {[
+              ['day', 'Today'], ['7d', '7 days'], ['30d', '30 days'], ['year', '1 year'],
+            ].map(([value, label]) => (
+              <button key={value} type="button" aria-pressed={trafficRange === value} onClick={() => setTrafficRange(value)} className={trafficRange === value ? 'btn-primary px-3 py-1.5 text-xs' : 'btn-secondary px-3 py-1.5 text-xs'}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        {trafficError && <p className="text-sm text-red-600 dark:text-red-300" role="alert">{trafficError}</p>}
+        {traffic && (
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[
+              ['Unique visitors · all time', traffic.totals.unique_visitors],
+              ['Visits · all time', traffic.totals.visits],
+              ['Page views · all time', traffic.totals.page_views],
+              ['Unique visitors · last 30 days', traffic.totals.visitors_last_30_days],
+            ].map(([label, value]) => (
+              <div key={label} className="rounded-xl border border-silver/20 bg-silver-light/20 p-3 dark:border-slate-700 dark:bg-slate-800/60">
+                <p className="font-heading text-xl font-bold text-primary">{value}</p>
+                <p className="mt-1 text-xs text-silver-dark dark:text-slate-300">{label}</p>
+              </div>
+            ))}
+          </div>
+        )}
+        {trafficLoading ? <p className="text-sm text-silver-dark dark:text-slate-400">Loading traffic…</p> : traffic && (
+          <div className="h-64 w-full" aria-label="Website page views and unique visitors by day">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={traffic.daily} margin={{ top: 8, right: 12, left: -20, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.35} />
+                <XAxis dataKey="date" interval={trafficRange === 'year' ? 29 : 0} tick={{ fontSize: 11, fill: '#94a3b8' }} tickFormatter={(value) => new Date(`${value}T12:00:00`).toLocaleDateString('en-NG', { month: 'short', day: trafficRange === 'year' ? undefined : 'numeric' })} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#94a3b8' }} />
+                <Tooltip labelFormatter={(value) => new Date(`${value}T12:00:00`).toLocaleDateString('en-NG', { dateStyle: 'medium' })} contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', color: '#f8fafc' }} />
+                <Legend />
+                <Line type="monotone" dataKey="visits" name="Visits (sessions)" stroke="#a78bfa" strokeWidth={2} dot={trafficRange === 'year' ? false : { r: 2 }} />
+                <Line type="monotone" dataKey="page_views" name="Page views" stroke="#60a5fa" strokeWidth={2} dot={trafficRange === 'year' ? false : { r: 2 }} />
+                <Line type="monotone" dataKey="unique_visitors" name="Unique visitors" stroke="#34d399" strokeWidth={2} dot={trafficRange === 'year' ? false : { r: 2 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+      </div>
 
       {overview?.staleListings?.length > 0 && (
         <div className="card">

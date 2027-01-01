@@ -113,7 +113,13 @@ export default function AdminUsersPanel() {
                   <td className="py-3 pl-4 pr-4 font-medium text-ink dark:text-slate-100">
                     {u.display_name || <span className="text-silver font-normal">—</span>}
                   </td>
-                  <td className="py-3 pr-4 text-silver-dark dark:text-slate-200">{u.email}</td>
+                  <td className="py-3 pr-4 text-silver-dark dark:text-slate-200">
+                    <span className="block">{u.email}</span>
+                    <span className="mt-1 block text-xs text-silver-dark dark:text-slate-400">
+                      {u.website_visit_count || 0} visits total · {u.visits_last_30_days || 0} in 30 days · active {u.active_days_last_30_days || 0} days
+                    </span>
+                    {u.last_visit_at && <span className="mt-1 block text-xs text-silver-dark dark:text-slate-400">Last visit: {new Date(u.last_visit_at).toLocaleString('en-NG', { timeZone: 'Africa/Lagos' })}</span>}
+                  </td>
                   <td className="py-3 pr-4 capitalize text-silver-dark dark:text-slate-300">{u.role}</td>
                   <td className="py-3 pr-4">
                     <span className="inline-flex items-center gap-1.5 text-xs font-medium">

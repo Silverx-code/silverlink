@@ -19,6 +19,7 @@ export const getScraperStatus = () => api.get('/admin/scraper/status').then((r) 
 export const runScraper = () => api.post('/admin/scraper/run').then((r) => r.data);
 export const getScraperLogs = () => api.get('/admin/scraper/logs').then((r) => r.data);
 export const getMarketingOverview = () => api.get('/admin/marketing/overview').then((r) => r.data);
+export const getWebsiteTraffic = (range = '7d') => api.get('/admin/marketing/traffic', { params: { range } }).then((r) => r.data);
 export const getMarketingContacts = () => api.get('/admin/marketing/contacts').then((r) => r.data);
 export const createMarketingContact = (payload) => api.post('/admin/marketing/contacts', payload).then((r) => r.data);
 export const updateMarketingContact = (id, payload) => api.patch(`/admin/marketing/contacts/${id}`, payload).then((r) => r.data);

@@ -13,7 +13,9 @@ export default function PrivacyPage() {
             Account details (name, email, password - stored hashed, never in plain
             text), university/department/level for students, company details for
             company accounts, CVs and logos you upload, messages sent through the
-            platform's chat, and reviews you write.
+            platform's chat, and reviews you write. We also record page views using
+            a random browser identifier and, when you are signed in, your account ID.
+            We use this to understand website traffic and account visit frequency.
           </p>
         </section>
 
@@ -42,7 +44,8 @@ export default function PrivacyPage() {
           <p>
             Cloudinary (file storage for CVs and logos), an email provider (for
             verification and notification emails), and Expo (for mobile push
-            notifications, if you use the mobile app). We don't sell your data to
+            notifications, if you use the mobile app). Website visit analytics are
+            visible to Silver Link administrators. We don't sell your data to
             advertisers.
           </p>
         </section>
