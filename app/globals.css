@@ -51,6 +51,9 @@
            focus:border-primary focus:ring-2 focus:ring-primary/15
            dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-100 dark:placeholder:text-slate-400;
   }
+  .dark .input {
+    color-scheme: dark;
+  }
 
   /* Cards */
   .card {

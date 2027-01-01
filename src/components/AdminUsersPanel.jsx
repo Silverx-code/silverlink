@@ -93,7 +93,7 @@ export default function AdminUsersPanel() {
         <div className="card overflow-x-auto p-0">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-silver-dark border-b border-silver/15 bg-silver-light/40">
+              <tr className="border-b border-silver/15 bg-silver-light/40 text-left text-silver-dark dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
                 <th className="py-3 pl-4 pr-4 font-medium">Name</th>
                 <th className="py-3 pr-4 font-medium">Email</th>
                 <th className="py-3 pr-4 font-medium">Role</th>
@@ -106,15 +106,15 @@ export default function AdminUsersPanel() {
               {users.map((u, i) => (
                 <tr
                   key={u.id}
-                  className={`border-b border-silver/10 last:border-0 transition-colors hover:bg-primary/[0.04] ${
-                    i % 2 === 1 ? 'bg-silver-light/20' : 'bg-white'
+                  className={`border-b border-silver/10 last:border-0 transition-colors hover:bg-primary/[0.04] dark:border-slate-700 dark:hover:bg-slate-800/80 ${
+                    i % 2 === 1 ? 'bg-silver-light/20 dark:bg-slate-800/50' : 'bg-white dark:bg-slate-900'
                   }`}
                 >
-                  <td className="py-3 pl-4 pr-4 text-ink font-medium">
+                  <td className="py-3 pl-4 pr-4 font-medium text-ink dark:text-slate-100">
                     {u.display_name || <span className="text-silver font-normal">—</span>}
                   </td>
-                  <td className="py-3 pr-4 text-silver-dark">{u.email}</td>
-                  <td className="py-3 pr-4 capitalize text-silver-dark">{u.role}</td>
+                  <td className="py-3 pr-4 text-silver-dark dark:text-slate-200">{u.email}</td>
+                  <td className="py-3 pr-4 capitalize text-silver-dark dark:text-slate-300">{u.role}</td>
                   <td className="py-3 pr-4">
                     <span className="inline-flex items-center gap-1.5 text-xs font-medium">
                       <span
@@ -125,7 +125,7 @@ export default function AdminUsersPanel() {
                       </span>
                     </span>
                   </td>
-                  <td className="py-3 pr-4 text-silver-dark">{new Date(u.created_at).toLocaleDateString()}</td>
+                  <td className="py-3 pr-4 text-silver-dark dark:text-slate-300">{new Date(u.created_at).toLocaleDateString()}</td>
                   <td className="py-3 pr-4">
                     {u.id === currentUser?.id ? (
                       <span className="text-xs text-silver">(you)</span>

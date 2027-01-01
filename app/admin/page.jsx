@@ -191,7 +191,7 @@ function AdminDashboardContent() {
             <div key={c.id} className="card flex items-center justify-between">
               <div>
                 <p className="font-medium">{c.name}</p>
-                <p className="text-sm text-gray-400">{c.industry} · {c.verification_email || c.account_email}</p>
+                <p className="text-sm text-gray-500 dark:text-slate-300">{c.industry} · {c.verification_email || c.account_email}</p>
               </div>
               <button type="button" onClick={() => verify(c.id)} className="btn-primary text-sm py-2">
                 Verify
