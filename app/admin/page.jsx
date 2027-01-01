@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
 } from 'recharts';
@@ -8,6 +8,7 @@ import { Document, HeadingLevel, Packer, Paragraph } from 'docx';
 import {
   getStats, getAnalytics, getPendingCompanies, verifyCompanyManually,
   getUnmoderatedReviews, moderateReview, getUniversities, createUniversity, createCoordinator,
+  getUsers, getMarketingContacts,
 } from '../../src/api/admin';
 import LoadingScreen from '../../src/components/LoadingScreen';
 import ProtectedRoute from '../../src/components/ProtectedRoute';
@@ -18,7 +19,6 @@ import AdminScraperPanel from '../../src/components/AdminScraperPanel';
 import AdminMarketingPanel from '../../src/components/AdminMarketingPanel';
 
 function AdminDashboardContent() {
-  const dashboardRef = useRef(null);
   const [stats, setStats] = useState(null);
   const [analytics, setAnalytics] = useState(null);
   const [pending, setPending] = useState([]);
@@ -31,6 +31,7 @@ function AdminDashboardContent() {
     email: '', password: '', fullName: '', universityId: '', title: '',
   });
   const [message, setMessage] = useState('');
+  const [exportingEmails, setExportingEmails] = useState(false);
 
   const load = () => {
     setLoading(true);
@@ -49,37 +50,55 @@ function AdminDashboardContent() {
 
   const flash = (msg) => { setMessage(msg); setTimeout(() => setMessage(''), 2500); };
 
-  const exportVisibleEmails = async () => {
-    const dashboard = dashboardRef.current;
-    if (!dashboard) return;
+  const exportAllEmails = async () => {
+    setExportingEmails(true);
+    try {
+      const firstUsersPage = await getUsers({ page: 1, limit: 100 });
+      const userPages = await Promise.all(
+        Array.from({ length: Math.max(0, (firstUsersPage.meta?.totalPages || 1) - 1) }, (_, index) =>
+          getUsers({ page: index + 2, limit: 100 }))
+      );
+      const [pendingCompanies, marketingContacts] = await Promise.all([
+        getPendingCompanies(),
+        getMarketingContacts(),
+      ]);
+      const users = [firstUsersPage, ...userPages].flatMap((page) => page.data || []);
+      const addresses = [
+        ...users.map((user) => user.email),
+        ...(pendingCompanies.data || []).map((company) => company.verification_email || company.account_email),
+        ...(marketingContacts.data || []).map((contact) => contact.email),
+      ];
+      const emails = [...new Set(addresses
+        .filter((email) => typeof email === 'string' && email.trim())
+        .map((email) => email.trim().toLowerCase()))].sort();
 
-    const emailPattern = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
-    const textEmails = dashboard.innerText.match(emailPattern) || [];
-    const linkedEmails = Array.from(dashboard.querySelectorAll('a[href^="mailto:"]'))
-      .map((link) => decodeURIComponent(link.getAttribute('href').slice(7).split('?')[0]));
-    const emails = [...new Set([...textEmails, ...linkedEmails].map((email) => email.trim().toLowerCase()))].sort();
+      if (emails.length === 0) {
+        flash('No email addresses were found in the admin records.');
+        return;
+      }
 
-    if (emails.length === 0) {
-      flash('No email addresses are currently shown on the admin page.');
-      return;
+      const doc = new Document({
+        sections: [{
+          children: [
+            new Paragraph({ text: 'Silver Link Admin Email List', heading: HeadingLevel.TITLE }),
+            new Paragraph(`Exported ${new Date().toLocaleString()} · ${emails.length} unique email address${emails.length === 1 ? '' : 'es'}`),
+            ...emails.map((email, index) => new Paragraph({ text: `${index + 1}. ${email}` })),
+          ],
+        }],
+      });
+      const blob = await Packer.toBlob(doc);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'silverlink-admin-emails.docx';
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      flash(`Exported ${emails.length} unique email addresses.`);
+    } catch (err) {
+      flash(err.response?.data?.message || 'Could not fetch all admin emails. No document was exported.');
+    } finally {
+      setExportingEmails(false);
     }
-
-    const doc = new Document({
-      sections: [{
-        children: [
-          new Paragraph({ text: 'Silver Link Admin Email List', heading: HeadingLevel.TITLE }),
-          new Paragraph(`Exported ${new Date().toLocaleString()} · ${emails.length} unique email address${emails.length === 1 ? '' : 'es'}`),
-          ...emails.map((email, index) => new Paragraph({ text: `${index + 1}. ${email}` })),
-        ],
-      }],
-    });
-    const blob = await Packer.toBlob(doc);
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'silverlink-admin-emails.docx';
-    link.click();
-    URL.revokeObjectURL(url);
   };
 
   const verify = async (id) => {
@@ -112,7 +131,7 @@ function AdminDashboardContent() {
   if (loading) return <LoadingScreen label="Loading admin dashboard..." />;
 
   return (
-    <div ref={dashboardRef} className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       <div className="mb-8 rounded-[2rem] border border-primary/10 bg-white/70 p-6 shadow-card backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/70">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -120,8 +139,8 @@ function AdminDashboardContent() {
             <h1 className="mt-2 font-heading text-2xl font-bold text-ink dark:text-slate-50">Admin</h1>
             <p className="mt-2 text-sm text-silver-dark dark:text-slate-400">Manage placement growth, verification, and network quality from one place.</p>
           </div>
-          <button type="button" onClick={exportVisibleEmails} className="btn-secondary text-sm">
-            Export visible emails to Word
+          <button type="button" onClick={exportAllEmails} disabled={exportingEmails} className="btn-secondary text-sm disabled:opacity-60">
+            {exportingEmails ? 'Collecting all emails…' : 'Export all emails to Word'}
           </button>
         </div>
       </div>
