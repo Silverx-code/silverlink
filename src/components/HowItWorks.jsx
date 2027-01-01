@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useTheme } from '../context/ThemeContext';
 
 // Same three sides as the Hero, but here shown as a left-to-right flow through
 // the centre "match" — reusing the Hero's node/line language instead of an
@@ -13,6 +14,7 @@ const STEPS = [
     title: 'Build a profile, apply in minutes',
     copy: 'Add your department and preferred location once. See only companies actually accepting SIWES students right now, and message them directly once you apply.',
     color: '#1E4FD8',
+    darkColor: '#93C5FD',
     icon: (
       <path
         d="M12 3 2 8l10 5 10-5-10-5Zm0 7v9m-7-6v4c0 1 3 3 7 3s7-2 7-3v-4"
@@ -26,6 +28,7 @@ const STEPS = [
     title: 'One verified directory in the middle',
     copy: 'Every listing is checked, every status is current. The directory is the single source of truth both sides actually trust.',
     color: '#0B1229',
+    darkColor: '#CBD5E1',
     icon: (
       <path
         d="M13 15.5C13 12.462 15.462 10 18.5 10H21M27 24.5C27 27.538 24.538 30 21.5 30H19"
@@ -39,6 +42,7 @@ const STEPS = [
     title: 'Review applicants, track placements',
     copy: 'Companies set acceptance status and review CVs with no email back-and-forth. Coordinators see who in their department is placed and who still needs help.',
     color: '#FFB238',
+    darkColor: '#FBBF24',
     icon: (
       <path
         d="M4 21V9l8-5 8 5v12M9 21v-6h6v6M4 21h16"
@@ -49,6 +53,7 @@ const STEPS = [
 ];
 
 export default function HowItWorks() {
+  const { theme } = useTheme();
   const sectionRef = useRef(null);
   const [revealed, setRevealed] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -76,11 +81,11 @@ export default function HowItWorks() {
   const show = reducedMotion || revealed;
 
   return (
-    <section ref={sectionRef} className="bg-page relative overflow-hidden">
+    <section ref={sectionRef} className="relative overflow-hidden bg-page transition-colors duration-300 dark:bg-slate-950">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
         <div className="max-w-xl">
           <span className="eyebrow">One directory, three sides</span>
-          <h2 className="mt-3 font-heading font-bold text-2xl sm:text-3xl text-ink">
+          <h2 className="mt-3 font-heading font-bold text-2xl text-ink dark:text-slate-50 sm:text-3xl">
             Built around how a placement actually happens.
           </h2>
         </div>
@@ -119,26 +124,29 @@ export default function HowItWorks() {
               >
                 {/* node marker sitting on the connecting line */}
                 <span
-                  className="hidden lg:flex absolute -top-[3.15rem] left-1/2 -translate-x-1/2 w-4 h-4 rounded-full ring-4 ring-page"
-                  style={{ backgroundColor: step.color }}
+                  className="absolute -top-[3.15rem] left-1/2 hidden h-4 w-4 -translate-x-1/2 rounded-full ring-4 ring-page dark:ring-slate-950 lg:flex"
+                  style={{ backgroundColor: theme === 'dark' ? step.darkColor : step.color }}
                 />
-                <div className="rounded-2xl bg-white ring-1 ring-silver/15 p-6 h-full shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-all duration-200 ease-out">
+                <div className="h-full rounded-2xl bg-white p-6 shadow-card ring-1 ring-silver/15 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-card-hover dark:bg-slate-900 dark:ring-slate-700">
                   <span
                     className="inline-flex w-11 h-11 items-center justify-center rounded-xl"
-                    style={{ backgroundColor: `${step.color}1A`, color: step.color }}
+                    style={{
+                      backgroundColor: `${theme === 'dark' ? step.darkColor : step.color}1A`,
+                      color: theme === 'dark' ? step.darkColor : step.color,
+                    }}
                   >
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none">{step.icon}</svg>
                   </span>
                   <span
                     className="block mt-4 font-mono text-xs uppercase tracking-[0.2em]"
-                    style={{ color: step.color }}
+                    style={{ color: theme === 'dark' ? step.darkColor : step.color }}
                   >
                     {step.label}
                   </span>
-                  <h3 className="mt-2 font-heading font-semibold text-lg text-ink leading-snug">
+                  <h3 className="mt-2 font-heading font-semibold text-lg leading-snug text-ink dark:text-slate-100">
                     {step.title}
                   </h3>
-                  <p className="mt-2 text-sm text-silver-dark leading-relaxed">{step.copy}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-silver-dark dark:text-slate-300">{step.copy}</p>
                 </div>
               </div>
             ))}

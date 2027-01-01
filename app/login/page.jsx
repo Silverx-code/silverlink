@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../../src/context/AuthContext';
@@ -11,6 +11,14 @@ export default function LoginPage() {
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [redirectTo, setRedirectTo] = useState('');
+
+  useEffect(() => {
+    const requestedRedirect = new URLSearchParams(window.location.search).get('redirect');
+    if (requestedRedirect?.startsWith('/') && !requestedRedirect.startsWith('//')) {
+      setRedirectTo(requestedRedirect);
+    }
+  }, []);
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -18,6 +26,10 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       const user = await login(form);
+      if (redirectTo) {
+        router.push(redirectTo);
+        return;
+      }
       if (user.role === 'company') router.push('/company/dashboard');
       else if (user.role === 'admin') router.push('/admin');
       else if (user.role === 'coordinator') router.push('/university/dashboard');
@@ -63,7 +75,7 @@ export default function LoginPage() {
 
       <p className="text-sm text-gray-500 mt-6 text-center">
         Don&apos;t have an account?{' '}
-        <Link href="/register" className="text-primary font-medium">Create one</Link>
+        <Link href={redirectTo ? `/register?redirect=${encodeURIComponent(redirectTo)}` : '/register'} className="text-primary font-medium">Create one</Link>
       </p>
     </div>
   );

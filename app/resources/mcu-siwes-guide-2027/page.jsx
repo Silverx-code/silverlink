@@ -1,10 +1,8 @@
+'use client';
+
 import Link from 'next/link';
 import { mcuSiwesFeaturedOpportunities as currentOpenings } from '../../../src/data/mcuSiwesGuide2027';
-
-export const metadata = {
-  title: 'McPherson University SIWES Placement Guide 2027',
-  description: 'A practical SIWES placement guide for McPherson University students, with current application links, employer leads, preparation steps and safety checks.',
-};
+import ProtectedRoute from '../../../src/components/ProtectedRoute';
 
 const applicationRoutes = [
   ['Intercom Switch Investment', 'Electrical engineering, automation and maintenance; SIWES opportunities may be available. Confirm capacity and dates.', 'https://www.intercomswitch.ng/careers'],
@@ -91,6 +89,7 @@ function LeadList({ items }) {
 
 export default function McuSiwesGuide2027() {
   return (
+    <ProtectedRoute redirectTo="/resources/mcu-siwes-guide-2027">
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
       <header className="max-w-3xl">
         <p className="eyebrow">Student resource Â· McPherson University</p>
@@ -202,5 +201,6 @@ export default function McuSiwesGuide2027() {
         <div className="mt-5 flex flex-wrap gap-3"><Link href="/companies" className="btn-primary">Browse Silver Link companies</Link><Link href="/how-it-works" className="btn-secondary">How Silver Link works</Link></div>
       </footer>
     </div>
+    </ProtectedRoute>
   );
 }

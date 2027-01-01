@@ -26,7 +26,11 @@ export default function RegisterPage() {
     setSubmitting(true);
     try {
       await registerStudent({ ...form, ...captcha });
-      router.push('/dashboard');
+      const requestedRedirect = new URLSearchParams(window.location.search).get('redirect');
+      const safeRedirect = requestedRedirect?.startsWith('/') && !requestedRedirect.startsWith('//')
+        ? requestedRedirect
+        : '/dashboard';
+      router.push(safeRedirect);
     } catch (err) {
       setError(err.response?.data?.message || 'Something went wrong. Please try again.');
     } finally {
